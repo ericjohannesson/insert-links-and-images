@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simpson's paradox: why you should not “control for everything”</title>
+<meta name="author" content="Eric Johannesson <eric@ericjohannesson.com>">
+<style>
+
+/*========================= default css ===========================*/
+
+.doc {
+  font-family : monospace;
+  line-height : 150%;
+  width       : 80ch;
+  margin      : auto;
+}
+
+/* overriding defaults for html elements <em>, <a>, and <pre>: */
+
+.txt_unit_emph {
+  font-style      : normal;
+  text-decoration : underline;
+}
+
+.txt_unit_c_ref, .txt_unit_nte, .blk_nte_lbl {
+  text-decoration : none;
+}
+
+.vrb_line {
+  margin : 0;
+}
+
+
+
+/************* TITLE ********************/
+
+.title {
+  font-weight   : normal;
+  font-size     : 200%;
+  margin-bottom : 1rem;
+  line-height   : 130%;
+}
+
+.doc.pars .title {
+  margin-left : 0;
+}
+
+.doc.secs .title {
+  margin-left : 0;
+}
+
+.doc.chs .title {
+  font-size : 300%;
+}
+
+
+/************ AUTHORS *******************/
+
+.title + .authors {
+  margin-top : 1rem;
+}
+
+.authors {
+  margin-bottom : 1rem;
+}
+
+.author + .author {
+  margin-top : 1rem;
+}
+
+.doc.pars .authors {
+  margin-left : 0;
+}
+
+.doc.secs .authors {
+  margin-left : 0;
+}
+
+/************ DATE ******************/
+
+
+.doc.pars .date {
+  margin-left : 0;
+}
+
+.doc.secs .date {
+  margin-left : 0;
+}
+
+/************ ABSTRACT ******************/
+
+.abstract {
+  margin-bottom : 3rem;
+}
+
+* + .abstract {
+  margin-top : 2rem;
+}
+
+.doc.pars .abstract {
+  margin-left : 0;
+}
+
+.doc.secs .abstract {
+  margin-left : 0;
+}
+
+.abstract_hdr {
+  margin-top    : 0;
+  font-weight   : normal;
+  font-size     : 120%;
+  margin-bottom : 0.5rem;
+}
+
+
+/************* REFS *********************/
+
+.refs {
+  margin-top : 3rem;
+}
+
+.doc.pars .refs {
+  margin-left : 0;
+}
+
+.doc.secs .refs {
+  margin-left : 0;
+}
+
+.doc.chs .refs {
+  margin-top  : 0;
+  padding-top : 3rem;
+  border-top  : thin solid;
+}
+
+.refs_hdr {
+  margin-top  : 0;
+  font-weight : normal;
+  font-size   : 150%;
+}
+
+.doc.chs .refs_hdr {
+  font-size     : 200%;
+  margin-bottom : 3rem;
+}
+
+
+/************* DOC_MAIN *****************/
+
+* + .doc_main {
+  margin-top : 2rem;
+}
+
+/************** CH **********************/
+
+.ch {
+  padding-top    : 3rem;
+  padding-bottom : 3rem;
+  border-top     : solid;
+}
+
+.ch_lbl {
+  font-weight : normal;
+  font-size   : 200%;
+}
+
+.ch_hdr {
+  font-size   : 200%;
+  line-height : 130%;
+}
+
+.ch_hdr, .ch_lbl.hdr {
+  margin-top    : 0;
+  margin-bottom : 3rem;
+}
+
+.ch_lbl + .ch_hdr {
+  margin-top : 1rem;
+}
+
+
+/************** SEC *********************/
+
+.sec + .sec {
+  margin-top : 3rem;
+}
+
+.sec_lbl {
+  margin-top  : 0;
+  float       : left;
+  font-size   : 150%;
+  font-weight : normal;
+  line-height : 130%;
+}
+
+.sec_hdr {
+  margin-top     : 0;
+  margin-left    : 0;
+  font-size      : 150%;
+  line-height    : 130%;
+  bookmark-label : attr(bookmark) "  " content();
+}
+
+.sec.pars > .sec_lbl.hdr {
+  float : none;
+}
+
+/************** PAR *********************/
+
+.par + .par {
+  margin-top : 2rem;
+}
+
+.par_lbl {
+  margin      : 0;
+  float       : left;
+  font-weight : normal;
+  font-size   : inherit;
+}
+
+.par_tag, .par_hdr {
+  margin      : 0;
+  font-weight : bold;
+  display     : inline;
+  font-size   : inherit;
+}
+
+.par_tag.hdr, .par_hdr {
+  bookmark-label : attr(bookmark) "  " content();
+  margin-right   : 1ch;
+}
+
+.par_main {
+  margin-left : 0;
+}
+
+
+/************** BLK *********************/
+
+.blk {
+  margin : 0;
+}
+
+* + .blk {
+  margin-top : 1rem;
+}
+
+.par_hdr + .blk.txt {
+  display : inline;
+}
+
+.par_tag.hdr + .blk.txt {
+  display : inline;
+}
+
+.sec_main > .blk {
+  margin-left : 0;
+}
+
+.blk.txt {
+  hyphens     : auto;
+  white-space : pre-wrap;
+}
+
+.blk_blt_lbl {
+  float : left;
+}
+
+.blk_blt_main {
+  margin-left : 6ch;
+}
+
+.blk_itm_lbl {
+  float : left;
+}
+
+.blk_itm_main {
+  margin-left : 6ch;
+}
+
+.dsp_line_lbl {
+  float : left;
+}
+
+.dsp_line_main {
+  margin-left : 6ch;
+  white-space : pre;
+}
+
+.blk_qtn_main {
+  hyphens     : auto;
+  white-space : pre-wrap;
+  margin-left : 6ch;
+}
+
+/******** ENDNOTES/FOOTNOTES ************/
+
+.doc_endnotes_hdr, .ch_endnotes_hdr, .sec_endnotes_hdr, .par_endnotes_hdr, .abstract_endnotes_hdr, .refs_endnotes_hdr {
+  margin-top  : 0;
+  font-weight : normal;
+  font-size   : 120%;
+}
+
+.doc_endnotes, .ch_endnotes, .sec_endnotes, .par_endnotes, .abstract_endnotes, .refs_endnotes {
+  margin-top  : 2rem;
+  border-top  : thin solid;
+  padding-top : 0.5rem;
+}
+
+.sec_endnotes, .par_endnotes {
+  margin-left : 0;
+}
+
+.blk_nte_lbl {
+  float : left;
+}
+
+.blk_nte_main {
+  margin-left : 6ch;
+}
+
+/*************** BIB ********************/
+
+
+.bib_custom .blk_itm_lbl {
+  float : none;
+}
+
+
+/*************** PRINTING ***************/
+
+@media print {
+
+  html {
+    font-family : monospace;
+    font-size   : 12px;
+  }
+
+  .refs_hdr, .abstract_hdr, .ch_hdr, .ch_lbl, .sec_hdr, .sec_lbl, .par_hdr, .par_lbl, .par_tag, .blk_itm_lbl, .blk_blt_lbl, .clear {
+    break-after  : avoid-page;
+    break-inside : avoid-page;
+  }
+
+
+  .ch_main, .sec_main, .par_main, .blk_itm_main, .blk_blt_main {
+    break-before : avoid-page;
+  }
+
+
+  .blk.dsp {
+    break-inside : avoid-page;
+  }
+
+
+  .ch {
+    break-before : page;
+    border       : none;
+  }
+
+
+  .doc.chs .refs {
+    break-before : page;
+    border       : none;
+  }
+
+
+  @page {
+    size          : a4;
+    width         : 80ch;
+    margin-left   : 20mm;
+    margin-right  : 20mm;
+    margin-top    : 20mm;
+    margin-bottom : 30mm;
+
+    @top-center {
+       content : " ";
+    }
+
+    @bottom-center {
+      padding : 10mm;
+      content : counter(page) "/" counter(pages);
+    }
+  }
+}
+
+/*========================= css from file =========================*/
+
+.doc {
+  font-family : sans-serif;
+  background-color : #eee;
+  margin : auto;
+  padding : 1ch;
+}
+
+.txt_unit_emph {
+  text-decoration: none;
+  font-style : italic;
+}
+
+.inserted_image {
+  display : block;
+  width : 60%;
+  margin : auto;
+}
+
+
+@media print {
+
+  html {
+    font-size : medium;
+  }
+
+ .doc {
+    background-color : white;
+    padding : 0;
+  }
+}
+
+</style>
+
+</head>
+<body>
+<div class="doc blks">
+<h1 class="title">Simpson&apos;s paradox: why you should not “control for everything”</h1>
+<div class="authors">
+<p class="author">Eric Johannesson, &lt;mailto:eric@ericjohannesson.com&gt;</p>
+</div>
+<time class="date" datetime="2026-10-11T17:18+02:00">2026-10-11 17:18 UTC+02</time>
+<div class="doc_main">
+<p class="blk txt">We are taught that correlation does not imply causation. For instance, if we take a random sample of the population, we are likely to discover that having yellow teeth is positively correlated with developing lung cancer. Does this imply that yellow teeth causes lung cancer? No. When controlling for smoking, we should expect the correlation to disappear. That is: if we partition our sample into smokers and non-smokers, we shall expect to find that smokers with yellow teeth are no more likely to develop lung cancer than smokers in general, and that non-smokers with yellow teeth are no more likely to develop lung cancer than non-smokers in general. Rather, the story goes, the correlation between yellow teeth and lung cancer is best explained by smoking being a common cause of both.</p>
+<p class="blk txt">In principle, however, our data is also consistent with the alternative hypothesis that smoking actually <em class="txt_unit_emph">prevents</em> lung cancer, and that there is some other property ─ having a certain gene, say ─ causing both smoking and lung cancer.<a class="txt_unit_nte" href="#NTE_Field_0" id="ref_NTE_Field_0">¹</a> Perhaps people with the gene who smoke are less likely to develop lung cancer than people with the gene in general, and people without the gene who smoke are less likely to develop lung cancer than people without the gene in general. This may hold in spite of the fact that people who smoke are more likely to develop lung cancer than people in general. </p>
+<p class="blk txt">The aforementioned scenario would be an instance of <em class="txt_unit_emph">Simpson&apos;s paradox</em>.<a class="txt_unit_nte" href="#NTE_wiki_1" id="ref_NTE_wiki_1">²</a> In one sense, this kind of scenario is ubiquitous: in practically any sample revealing a correlation between two properties A and B, it is possible to find a property C that, when controlled for, reverses the correlation. It may not be a very “natural” property, but a property nevertheless. To see why, it is sufficient to study the diagram below.</p>
+<p class="blk txt">&lt;simpsons_paradox.png&gt;</p>
+<p class="blk txt">The number of sampled individuals in each category is assumed to be proportional to the area of the corresponding part of the diagram. In probabilistic terms, we have the following:<a class="txt_unit_nte" href="#NTE_replace_2" id="ref_NTE_replace_2">³</a></p>
+<div class="blk dsp">
+<div class="dsp_line">
+<div class="dsp_line_main">Pr(A|B) &gt; Pr(A)</div>
+</div>
+<div class="dsp_line">
+<div class="dsp_line_main">Pr(A|B ∧ C) &lt; Pr(A|C)</div>
+</div>
+<div class="dsp_line">
+<div class="dsp_line_main">Pr(A|B ∧ ¬C) &lt; Pr(A|¬C)</div>
+</div>
+</div>
+<p class="blk txt">This is why you should not ─ strictly speaking ─ “control for everything”.</p>
+</div>
+<footer class="doc_endnotes">
+<div class="blk nte" id="NTE_Field_0"><a class="blk_nte_lbl" href="#ref_NTE_Field_0">¹</a><div class="clear"></div><div class="blk_nte_main">
+<p class="blk txt">I have taken the example from Hartry Field, who attributes it to Ronald Fisher. See:</p>
+<p class="blk txt">Field, Hartry, ‘Causation in a Physical World’, in Michael J. Loux, and Dean W. Zimmerman (eds), The Oxford Handbook of Metaphysics (2005; online edn, Oxford Academic, 2 Sept. 2009), &lt;https://doi.org/10.1093/oxfordhb/9780199284221.003.0015&gt;</p>
+</div></div>
+<div class="blk nte" id="NTE_wiki_1"><a class="blk_nte_lbl" href="#ref_NTE_wiki_1">²</a><div class="clear"></div><div class="blk_nte_main">
+<p class="blk txt">&lt;https://en.wikipedia.org/wiki/Simpson%27s_paradox&gt;</p>
+</div></div>
+<div class="blk nte" id="NTE_replace_2"><a class="blk_nte_lbl" href="#ref_NTE_replace_2">³</a><div class="clear"></div><div class="blk_nte_main">
+<p class="blk txt">For concreteness, you may replace ‘A’ with ‘develops lungcancer’, replace ‘B’ with ‘smokes’, and replace ‘C’ with ‘has a gene that causes both smoking and lungcancer’.</p>
+</div></div>
+</footer>
+</div>
+</body>
+</html>

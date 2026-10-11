@@ -1,0 +1,30 @@
+.doc {
+  font-family : sans-serif;
+  background-color : #eee;
+  margin : auto;
+  padding : 1ch;
+}
+
+.txt_unit_emph {
+  text-decoration: none;
+  font-style : italic;
+}
+
+.inserted_image {
+  display : block;
+  width : 60%;
+  margin : auto;
+}
+
+
+@media print {
+
+  html {
+    font-size : medium;
+  }
+
+ .doc {
+    background-color : white;
+    padding : 0;
+  }
+}
