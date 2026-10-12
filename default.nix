@@ -9,7 +9,6 @@ pkgs.stdenv.mkDerivation {
   src = ./.;
   buildInputs = with pkgs; [
     coreutils
-    bash
     gnused
   ];
   buildPhase = ''
