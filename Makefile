@@ -5,7 +5,7 @@ SHELL := bash
 MAKEFLAGS += --warn-undefined-variables
 MAKEFLAGS += --no-builtin-rules
 
-.PHONY: default clean test
+.PHONY: default clean test install uninstall
 
 default: bin
 
@@ -22,3 +22,9 @@ test: bin tests
 clean:
 	git clean -fdX
 
+install: bin
+	mkdir -p ~/bin
+	cp bin/* ~/bin/
+
+uninstall:
+	rm -f ~/bin/insert-links-and-images
