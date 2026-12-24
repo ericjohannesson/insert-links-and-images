@@ -1,5 +1,14 @@
 # insert-links-and-images
 
+## Installation
+
+Using nix with flakes, run
+```
+nix profile add github:ericjohannesson/insert-links-and-images
+```
+
+## Usage
+
 Running
 ```
 insert-links-and-images PATH-TO-HTML-FILE
@@ -29,6 +38,7 @@ prints to stdout the result of, in the html file, replacing every occurrence of
   ```
   <a class="inserted_mailto_link" href="mailto:EMAIL-ADDRESS">EMAIL-ADDRESS<\/a>
   ```
+
   and
 
 -
